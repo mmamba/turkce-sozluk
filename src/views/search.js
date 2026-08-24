@@ -4,6 +4,8 @@ import SafeAreaView from 'react-native-safe-area-view'
 import { useFocusEffect } from '@react-navigation/native'
 
 import Box from '../components/box'
+import Text from '../components/text'
+import Button from '../components/button'
 import SuggestionCard from '../components/suggestion-card'
 import SearchHistoryList from '../components/search-history-list'
 import HomeSearch from '../components/home-search'
@@ -29,11 +31,23 @@ const DATA = [
 function SearchView({ navigation }) {
   const [isSearchFocus, setSearchFocus] = React.useState(false)
   const [homeData, setHomeData] = React.useState(null)
+  const [homeError, setHomeError] = React.useState(null)
 
   const getHomeData = async () => {
-    const response = await fetch('https://sozluk.gov.tr/icerik')
-    const data = await response.json()
-    setHomeData(data)
+    setHomeError(null)
+    try {
+      const response = await fetch('https://sozluk.gov.tr/icerik')
+      if (!response.ok) {
+        throw new Error(`Sunucu hatası: ${response.status}`)
+      }
+      const data = await response.json()
+      if (data?.error) {
+        throw new Error(data.error)
+      }
+      setHomeData(data)
+    } catch (e) {
+      setHomeError(e.message || 'Bir hata oluştu')
+    }
   }
 
   React.useEffect(() => {
@@ -62,25 +76,40 @@ function SearchView({ navigation }) {
           </Box>
         ) : (
           <Box px={16} py={40} flex={1}>
-            <SuggestionCard
-              data={homeData?.kelime[0]}
-              title="Bir Kelime"
-              onPress={() =>
-                navigation.navigate('Detail', {
-                  keyword: homeData?.kelime[0].madde
-                })
-              }
-            />
-            <SuggestionCard
-              mt={40}
-              data={homeData?.atasoz[0]}
-              title="Bir Deyim - Atasözü"
-              onPress={() =>
-                navigation.navigate('Detail', {
-                  keyword: homeData?.atasoz[0].madde
-                })
-              }
-            />
+            {homeError ? (
+              <Box alignItems="center" py={24}>
+                <Text color="textLight">{homeError}</Text>
+                <Button mt={16} onPress={getHomeData}>
+                  <Text color="red" fontWeight="600">
+                    Tekrar dene
+                  </Text>
+                </Button>
+              </Box>
+            ) : (
+              <>
+                <SuggestionCard
+                  data={homeData?.kelime?.[0]}
+                  title="Bir Kelime"
+                  onPress={() =>
+                    homeData?.kelime?.[0] &&
+                    navigation.navigate('Detail', {
+                      keyword: homeData.kelime[0].madde
+                    })
+                  }
+                />
+                <SuggestionCard
+                  mt={40}
+                  data={homeData?.atasoz?.[0]}
+                  title="Bir Deyim - Atasözü"
+                  onPress={() =>
+                    homeData?.atasoz?.[0] &&
+                    navigation.navigate('Detail', {
+                      keyword: homeData.atasoz[0].madde
+                    })
+                  }
+                />
+              </>
+            )}
           </Box>
         )}
       </Box>
