@@ -8,6 +8,7 @@
     "start": "react-native start",
     "pod": "cd ios; pod install; cd ..",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "lint": "eslint .",
     "svgr": "svgr ./src/icons -d ./src/components/icons --native --svg-props 'className=' --svgo-config .svgorc.json"
   },
@@ -40,6 +41,22 @@
     "react-test-renderer": "16.9.0"
   },
   "jest": {
-    "preset": "react-native"
+    "preset": "react-native",
+    "testMatch": [
+      "**/__tests__/**/*-test.js"
+    ],
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
+    "moduleNameMapper": {
+      "^styled-components$": "styled-components/native"
+    },
+    "transformIgnorePatterns": [
+      "node_modules/(?!(jest-)?react-native|@react-native-community|@react-navigation|react-native-)"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/components/icons/**"
+    ]
   }
 }
