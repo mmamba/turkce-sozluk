@@ -5,7 +5,8 @@ import { useFocusEffect } from '@react-navigation/native'
 
 import Box from '../components/box'
 import Text from '../components/text'
-import { Sound, Hand, Favorite } from '../components/icons'
+import Button from '../components/button'
+import { Sound, Hand, Favorite, RotateCcw } from '../components/icons'
 import ActionButton, { ActionButtonTitle } from '../components/action-button'
 import DetailSummaryItem from '../components/detail-summary-item'
 
@@ -17,6 +18,7 @@ function DetailView({ route }) {
   // const keyword = 'milliyet'
 
   const [data, setData] = React.useState(null)
+  const [error, setError] = React.useState(null)
 
   useFocusEffect(
     React.useCallback(() => {
@@ -24,15 +26,28 @@ function DetailView({ route }) {
     }, [])
   )
 
-  const getDetailData = async () => {
-    const response = await fetch(`https://sozluk.gov.tr/gts?ara=${keyword}`)
-    const data = await response.json()
-    setData(data[0])
-  }
+  const getDetailData = React.useCallback(async () => {
+    setError(null)
+    try {
+      const response = await fetch(
+        `https://sozluk.gov.tr/gts?ara=${encodeURIComponent(keyword)}`
+      )
+      if (!response.ok) {
+        throw new Error(`Sunucu hatası: ${response.status}`)
+      }
+      const json = await response.json()
+      if (!Array.isArray(json) || json.length === 0) {
+        throw new Error(json?.error || 'Sonuç bulunamadı')
+      }
+      setData(json[0])
+    } catch (e) {
+      setError(e.message || 'Bir hata oluştu')
+    }
+  }, [keyword])
 
   React.useEffect(() => {
     getDetailData()
-  }, [])
+  }, [getDetailData])
 
   return (
     <Box as={SafeAreaView} bg="softRed" flex={1}>
@@ -60,20 +75,32 @@ function DetailView({ route }) {
           </ActionButton>
         </Box>
         <Box mt={32}>
-          {data
-            ? data.anlamlarListe.map(item => (
-                <DetailSummaryItem
-                  key={item.anlam_sira}
-                  data={item}
-                  border={item.anlam_sira !== '1'}
-                />
-              ))
-            : [1, 2, 3].map(index => (
-                <DetailSummaryItem key={index} border={index !== 1}>
-                  <LoaderText />
-                  <LoaderText width={200} mt={10} />
-                </DetailSummaryItem>
-              ))}
+          {error ? (
+            <Box alignItems="center" py={24}>
+              <Text color="textLight">{error}</Text>
+              <Button mt={16} onPress={getDetailData}>
+                <RotateCcw width={16} height={16} color={theme.colors.red} />
+                <Text ml={8} color="red" fontWeight="600">
+                  Tekrar dene
+                </Text>
+              </Button>
+            </Box>
+          ) : data ? (
+            (data.anlamlarListe || []).map(item => (
+              <DetailSummaryItem
+                key={item.anlam_sira}
+                data={item}
+                border={item.anlam_sira !== '1'}
+              />
+            ))
+          ) : (
+            [1, 2, 3].map(index => (
+              <DetailSummaryItem key={index} border={index !== 1}>
+                <LoaderText />
+                <LoaderText width={200} mt={10} />
+              </DetailSummaryItem>
+            ))
+          )}
         </Box>
       </Box>
     </Box>
