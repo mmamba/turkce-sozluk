@@ -1,11 +1,13 @@
-import { Text, View } from 'react-native'
+import { Text } from 'react-native'
 import * as React from 'react'
+
+import BoxCenter from '../components/box-center'
 
 function FavoriteView() {
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <BoxCenter>
       <Text>Favoriler</Text>
-    </View>
+    </BoxCenter>
   )
 }
 

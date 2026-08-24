@@ -13,7 +13,7 @@ import FavoriteView from './views/favorite'
 import DetailView from './views/detail'
 
 import theme from './utils/theme'
-import Button from './components/button'
+import HeaderButton from './components/header-button'
 
 const Tab = createBottomTabNavigator()
 const HomeStack = createStackNavigator()
@@ -41,22 +41,16 @@ function SearchStack() {
               shadowColor: 'transparent'
             },
             headerLeft: () => (
-              <Button
-                px={20}
-                height="100%"
+              <HeaderButton
+                icon={Left}
                 onPress={() => navigation.navigate('Search')}
-              >
-                <Left color={theme.colors.textDark} />
-              </Button>
+              />
             ),
             headerRight: () => (
-              <Button
-                px={20}
-                height="100%"
+              <HeaderButton
+                icon={More}
                 onPress={() => navigation.navigate('Search')}
-              >
-                <More color={theme.colors.textDark} />
-              </Button>
+              />
             )
           }
         }}

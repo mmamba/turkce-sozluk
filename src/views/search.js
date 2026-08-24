@@ -1,12 +1,14 @@
 import * as React from 'react'
-import { StatusBar } from 'react-native'
 import SafeAreaView from 'react-native-safe-area-view'
-import { useFocusEffect } from '@react-navigation/native'
 
 import Box from '../components/box'
 import SuggestionCard from '../components/suggestion-card'
 import SearchHistoryList from '../components/search-history-list'
 import HomeSearch from '../components/home-search'
+
+import { getHomeContent } from '../utils/api'
+import useAsyncData from '../hooks/use-async-data'
+import useStatusBarStyle from '../hooks/use-status-bar-style'
 
 const DATA = [
   {
@@ -28,23 +30,9 @@ const DATA = [
 
 function SearchView({ navigation }) {
   const [isSearchFocus, setSearchFocus] = React.useState(false)
-  const [homeData, setHomeData] = React.useState(null)
+  const homeData = useAsyncData(getHomeContent)
 
-  const getHomeData = async () => {
-    const response = await fetch('https://sozluk.gov.tr/icerik')
-    const data = await response.json()
-    setHomeData(data)
-  }
-
-  React.useEffect(() => {
-    getHomeData()
-  }, [])
-
-  useFocusEffect(
-    React.useCallback(() => {
-      StatusBar.setBarStyle(isSearchFocus ? 'dark-content' : 'light-content')
-    }, [isSearchFocus])
-  )
+  useStatusBarStyle(isSearchFocus ? 'dark-content' : 'light-content')
 
   return (
     <Box as={SafeAreaView} bg="softRed" flex={1}>

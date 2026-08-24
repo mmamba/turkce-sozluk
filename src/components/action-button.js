@@ -3,18 +3,13 @@ import React from 'react'
 import Button from './button'
 import Text from './text'
 
+import theme from '../utils/theme'
+import shadow from '../utils/shadow'
+
 function ActionButton({ children, ...props }) {
   return (
     <Button
-      style={{
-        shadowColor: '#000',
-        shadowOpacity: 0.16,
-        shadowRadius: 4,
-        shadowOffset: {
-          width: 0,
-          height: 2
-        }
-      }}
+      style={shadow({ opacity: 0.16, radius: 4, offsetY: 2 })}
       minWidth="actionButton"
       height="actionButton"
       borderRadius="full"
@@ -24,6 +19,12 @@ function ActionButton({ children, ...props }) {
     >
       {children}
     </Button>
+  )
+}
+
+export function ActionButtonIcon({ icon: Icon, ...props }) {
+  return (
+    <Icon width={24} height={24} color={theme.colors.textLight} {...props} />
   )
 }
 
