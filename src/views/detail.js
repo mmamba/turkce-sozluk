@@ -11,6 +11,7 @@ import DetailSummaryItem from '../components/detail-summary-item'
 
 import theme from '../utils/theme'
 import LoaderText from '../components/LoaderText'
+import { fetchKeywordDetail } from '../utils/api'
 
 function DetailView({ route }) {
   const keyword = route.params?.keyword
@@ -25,9 +26,11 @@ function DetailView({ route }) {
   )
 
   const getDetailData = async () => {
-    const response = await fetch(`https://sozluk.gov.tr/gts?ara=${keyword}`)
-    const data = await response.json()
-    setData(data[0])
+    try {
+      setData(await fetchKeywordDetail(keyword))
+    } catch (error) {
+      setData(null)
+    }
   }
 
   React.useEffect(() => {
@@ -60,7 +63,7 @@ function DetailView({ route }) {
           </ActionButton>
         </Box>
         <Box mt={32}>
-          {data
+          {Array.isArray(data?.anlamlarListe)
             ? data.anlamlarListe.map(item => (
                 <DetailSummaryItem
                   key={item.anlam_sira}
