@@ -3,7 +3,7 @@ import React from 'react'
 import Text from './text'
 import Box from './box'
 import { CardContainer, CardSummary, CardTitle } from './card'
-import LoaderText from './LoaderText'
+import LoaderLines from './loader-lines'
 
 function SuggestionCard({ title, onPress, data, ...props }) {
   return (
@@ -17,10 +17,7 @@ function SuggestionCard({ title, onPress, data, ...props }) {
             <CardSummary>{data.anlam}</CardSummary>
           </>
         ) : (
-          <Box>
-            <LoaderText />
-            <LoaderText width={200} mt={10} />
-          </Box>
+          <LoaderLines />
         )}
       </CardContainer>
     </Box>

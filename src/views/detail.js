@@ -1,38 +1,27 @@
 import * as React from 'react'
-import { StatusBar, ScrollView } from 'react-native'
+import { ScrollView } from 'react-native'
 import SafeAreaView from 'react-native-safe-area-view'
-import { useFocusEffect } from '@react-navigation/native'
 
 import Box from '../components/box'
 import Text from '../components/text'
 import { Sound, Hand, Favorite } from '../components/icons'
-import ActionButton, { ActionButtonTitle } from '../components/action-button'
+import ActionButton, {
+  ActionButtonIcon,
+  ActionButtonTitle
+} from '../components/action-button'
 import DetailSummaryItem from '../components/detail-summary-item'
 
-import theme from '../utils/theme'
-import LoaderText from '../components/LoaderText'
+import { searchKeyword } from '../utils/api'
+import useAsyncData from '../hooks/use-async-data'
+import useStatusBarStyle from '../hooks/use-status-bar-style'
+import LoaderLines from '../components/loader-lines'
 
 function DetailView({ route }) {
   const keyword = route.params?.keyword
-  // const keyword = 'milliyet'
 
-  const [data, setData] = React.useState(null)
+  useStatusBarStyle('dark-content')
 
-  useFocusEffect(
-    React.useCallback(() => {
-      StatusBar.setBarStyle('dark-content')
-    }, [])
-  )
-
-  const getDetailData = async () => {
-    const response = await fetch(`https://sozluk.gov.tr/gts?ara=${keyword}`)
-    const data = await response.json()
-    setData(data[0])
-  }
-
-  React.useEffect(() => {
-    getDetailData()
-  }, [])
+  const data = useAsyncData(() => searchKeyword(keyword))
 
   return (
     <Box as={SafeAreaView} bg="softRed" flex={1}>
@@ -49,13 +38,13 @@ function DetailView({ route }) {
         </Box>
         <Box flexDirection="row" mt={24}>
           <ActionButton disabled={!data}>
-            <Sound width={24} height={24} color={theme.colors.textLight} />
+            <ActionButtonIcon icon={Sound} />
           </ActionButton>
           <ActionButton disabled={!data} ml={12}>
-            <Favorite width={24} height={24} color={theme.colors.textLight} />
+            <ActionButtonIcon icon={Favorite} />
           </ActionButton>
           <ActionButton disabled={!data} ml="auto">
-            <Hand width={24} height={24} color={theme.colors.textLight} />
+            <ActionButtonIcon icon={Hand} />
             <ActionButtonTitle>Türk İşaret Dili</ActionButtonTitle>
           </ActionButton>
         </Box>
@@ -70,8 +59,7 @@ function DetailView({ route }) {
               ))
             : [1, 2, 3].map(index => (
                 <DetailSummaryItem key={index} border={index !== 1}>
-                  <LoaderText />
-                  <LoaderText width={200} mt={10} />
+                  <LoaderLines />
                 </DetailSummaryItem>
               ))}
         </Box>

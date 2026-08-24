@@ -5,6 +5,7 @@ import { Search, Bookmark, RotateCcw } from './icons'
 import Box from './box'
 
 import theme from '../utils/theme'
+import shadow from '../utils/shadow'
 
 function TabBar({ state, descriptors, navigation }) {
   return (
@@ -12,11 +13,7 @@ function TabBar({ state, descriptors, navigation }) {
       pb={20}
       bg="white"
       flexDirection="row"
-      style={{
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowRadius: 20
-      }}
+      style={shadow({ opacity: 0.1, radius: 20 })}
     >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key]
@@ -29,6 +26,7 @@ function TabBar({ state, descriptors, navigation }) {
             : route.name
 
         const isFocused = state.index === index
+        const iconColor = isFocused ? theme.colors.red : theme.colors.textLight
 
         const onPress = () => {
           const event = navigation.emit({
@@ -58,16 +56,8 @@ function TabBar({ state, descriptors, navigation }) {
             flex={1}
             onPress={onPress}
           >
-            {label === 'History' && (
-              <RotateCcw
-                color={isFocused ? theme.colors.red : theme.colors.textLight}
-              />
-            )}
-            {label === 'Favorite' && (
-              <Bookmark
-                color={isFocused ? theme.colors.red : theme.colors.textLight}
-              />
-            )}
+            {label === 'History' && <RotateCcw color={iconColor} />}
+            {label === 'Favorite' && <Bookmark color={iconColor} />}
 
             {/* indicator */}
             <Box

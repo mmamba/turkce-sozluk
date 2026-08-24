@@ -6,6 +6,7 @@ import Input from './input'
 import { Search, Close } from './icons'
 
 import theme from '../utils/theme'
+import shadow from '../utils/shadow'
 import Text from './text'
 import Button from './button'
 
@@ -29,15 +30,7 @@ function SearchBox({ onChangeFocus }) {
     <Box flexDirection="row" alignItems="center">
       <Box position="relative" flex={1}>
         <Input
-          style={{
-            shadowColor: '#000',
-            shadowOpacity: 0.1,
-            shadowRadius: 24,
-            shadowOffset: {
-              width: 0,
-              height: 4
-            }
-          }}
+          style={shadow({ opacity: 0.1, radius: 24, offsetY: 4 })}
           bg="white"
           height={52}
           color="textDark"
