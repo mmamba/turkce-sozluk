@@ -7,6 +7,7 @@ import Box from '../components/box'
 import SuggestionCard from '../components/suggestion-card'
 import SearchHistoryList from '../components/search-history-list'
 import HomeSearch from '../components/home-search'
+import { fetchHomeContent } from '../utils/api'
 
 const DATA = [
   {
@@ -31,9 +32,11 @@ function SearchView({ navigation }) {
   const [homeData, setHomeData] = React.useState(null)
 
   const getHomeData = async () => {
-    const response = await fetch('https://sozluk.gov.tr/icerik')
-    const data = await response.json()
-    setHomeData(data)
+    try {
+      setHomeData(await fetchHomeContent())
+    } catch (error) {
+      setHomeData(null)
+    }
   }
 
   React.useEffect(() => {
@@ -63,21 +66,21 @@ function SearchView({ navigation }) {
         ) : (
           <Box px={16} py={40} flex={1}>
             <SuggestionCard
-              data={homeData?.kelime[0]}
+              data={homeData?.kelime?.[0]}
               title="Bir Kelime"
               onPress={() =>
                 navigation.navigate('Detail', {
-                  keyword: homeData?.kelime[0].madde
+                  keyword: homeData?.kelime?.[0]?.madde
                 })
               }
             />
             <SuggestionCard
               mt={40}
-              data={homeData?.atasoz[0]}
+              data={homeData?.atasoz?.[0]}
               title="Bir Deyim - Atasözü"
               onPress={() =>
                 navigation.navigate('Detail', {
-                  keyword: homeData?.atasoz[0].madde
+                  keyword: homeData?.atasoz?.[0]?.madde
                 })
               }
             />
